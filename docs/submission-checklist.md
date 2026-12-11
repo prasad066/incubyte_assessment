@@ -6,6 +6,7 @@
 - [x] Real database concurrency and rollback tests.
 - [x] Real running-app screenshots.
 - [x] Clean `npm ci`, local tests, build, formatting, and dependency audit.
+- [x] Agent-operated browser review of user and admin workflows, including mobile viewport and screenshot inspection.
 - [x] All AI-assisted commits inspected for co-author trailers.
 - [ ] Export every assessment-related AI chat history, unedited except permitted redactions, into `prompts/`. The current Codex session must be exported after it ends; any earlier ChatGPT planning conversation must also be exported by the owner.
 - [ ] Add the project owner's truthful personal AI reflection and manual review notes.

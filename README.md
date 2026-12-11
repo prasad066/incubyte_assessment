@@ -79,6 +79,8 @@ Passwords use bcrypt, JWTs expire after eight hours, and registration cannot gra
 
 ![Admin event management in Eventora](screenshots/admin.png)
 
+![Mobile event listing in Eventora](screenshots/mobile-events.png)
+
 ## My AI Usage
 
 Codex assisted with architecture, implementation, tests, UI, and documentation. It ran the commands documented in `reports/verification.md`, found a middleware bug from a failing test, and fixed it. AI-assisted commits include the `Co-authored-by: Codex <AI@users.noreply.github.com>` trailer. Codex selected SQLite because MongoDB and Docker were unavailable locally, and selected database transactions for inventory consistency.
