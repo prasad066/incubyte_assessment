@@ -24,7 +24,7 @@ test('registration, booking, and cancellation preserve inventory', async () => {
   assert.equal(admin.status, 401);
   const event = db.prepare("INSERT INTO events (code,name,venue,category,starts_at,price_cents,available_seats) VALUES ('SHOW','Show','Hall','concert',?,1000,3) RETURNING id").get(new Date(Date.now()+86400000).toISOString());
   const first = await request(app, 'POST', `/api/events/${event.id}/book`, { tickets: 2 }, user.body.token);
-  assert.equal(first.status, 201);
+  assert.equal(first.status, 201, JSON.stringify(first.body));
   assert.equal(first.body.totalPriceCents, 2000);
   const denied = await request(app, 'POST', `/api/events/${event.id}/book`, { tickets: 2 }, user.body.token);
   assert.equal(denied.status, 409);
