@@ -1,3 +1,4 @@
+import "./config/load-env.js";
 import { createDatabase } from "./config/db.js";
 import { createApp } from "./app.js";
 const db = createDatabase();

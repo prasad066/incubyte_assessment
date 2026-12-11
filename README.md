@@ -16,13 +16,15 @@ Install Node.js 24+ and npm. In the repository root:
 
 ```powershell
 npm ci
-$env:JWT_SECRET = 'replace-with-a-random-secret-at-least-32-characters-long'
-$env:DATABASE_PATH = 'eventora.sqlite'
+if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+# Edit backend/.env and set JWT_SECRET to a random value of at least 32 characters.
 npm run seed --workspace backend
 npm run dev --workspace backend
 ```
 
-In another terminal run `npm run dev --workspace frontend`, then open `http://localhost:5173`. Vite proxies `/api` to `http://localhost:3000`. The example environment files are `backend/.env.example` and `frontend/.env.example`; `.env` files are not automatically loaded.
+In another terminal run `npm run dev --workspace frontend`, then open `http://localhost:5173`. Vite proxies `/api` to `http://localhost:3000`. The backend loads `backend/.env` automatically when it exists. The backend example file intentionally leaves `JWT_SECRET` blank; replace it before starting. `backend/.env` is ignored by Git. The frontend can use `frontend/.env` for `VITE_API_URL` in a deployed environment.
+
+If your terminal is already in `backend`, run `npm run dev` after setting up `.env`; the entry point is `src/index.js`. From `frontend`, run `npm run dev` for the UI. There is no root `server.js` or `index.js` to pass to nodemon.
 
 To create an admin, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters), then run `npm run create-admin --workspace backend`. The command refuses to overwrite an existing account. Public registration always creates a regular user. The demo seed uses future dates relative to execution and preserves existing rows.
 

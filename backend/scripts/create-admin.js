@@ -1,3 +1,4 @@
+import "../src/config/load-env.js";
 import bcrypt from "bcryptjs";
 import { createDatabase } from "../src/config/db.js";
 const {
