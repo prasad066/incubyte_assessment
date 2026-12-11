@@ -5,6 +5,7 @@ import { createDatabase } from "../src/config/db.js";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import jwt from "jsonwebtoken";
 
 const request = async (app, method, path, body, token) => {
   const server = app.listen(0);
@@ -147,12 +148,16 @@ test("admin permissions, event code uniqueness, search, and booking history", as
     (await request(app, "POST", "/api/events", input, admin.body.token)).status,
     409,
   );
+  const dateRange = new URLSearchParams({
+    from: new Date(Date.now() + 3600000).toISOString(),
+    to: new Date(Date.now() + 2 * 86400000).toISOString(),
+  });
   assert.equal(
     (
       await request(
         app,
         "GET",
-        "/api/events/search?name=jazz&venue=west&category=concert&minPrice=1000&maxPrice=1500",
+        `/api/events/search?name=jazz&venue=west&category=concert&minPrice=1000&maxPrice=1500&${dateRange}`,
         undefined,
         member.body.token,
       )
@@ -472,5 +477,80 @@ test("authentication attempts are rate limited", async () => {
     });
   }
   assert.equal(response.status, 429);
+  db.close();
+});
+
+test("duplicate emails, expired tokens, and cancellation after event start", async () => {
+  const secret = "test-secret-with-enough-length-123456";
+  const db = createDatabase(":memory:");
+  const app = createApp(db, { jwtSecret: secret });
+  const owner = await request(app, "POST", "/api/auth/register", {
+    name: "Owner",
+    email: "Case@Example.com",
+    password: "Password123!",
+  });
+  assert.equal(
+    (
+      await request(app, "POST", "/api/auth/register", {
+        name: "Other",
+        email: "case@example.com",
+        password: "Password123!",
+      })
+    ).status,
+    409,
+  );
+  const expired = jwt.sign({ sub: String(owner.body.user.id) }, secret, {
+    expiresIn: -1,
+  });
+  assert.equal(
+    (await request(app, "GET", "/api/events", undefined, expired)).status,
+    401,
+  );
+  const event = db
+    .prepare(
+      "INSERT INTO events(code,name,venue,category,starts_at,price_cents,available_seats) VALUES('CLOCK','Clock','Hall','concert',?,100,2) RETURNING id",
+    )
+    .get(new Date(Date.now() + 86400000).toISOString());
+  const booking = await request(
+    app,
+    "POST",
+    `/api/events/${event.id}/book`,
+    { tickets: 1 },
+    owner.body.token,
+  );
+  assert.equal(booking.status, 201);
+  db.prepare("UPDATE events SET starts_at=? WHERE id=?").run(
+    new Date(Date.now() - 1000).toISOString(),
+    event.id,
+  );
+  assert.equal(
+    (
+      await request(
+        app,
+        "POST",
+        `/api/bookings/${booking.body.id}/cancel`,
+        {},
+        owner.body.token,
+      )
+    ).status,
+    409,
+  );
+  assert.equal(
+    db.prepare("SELECT available_seats FROM events WHERE id=?").get(event.id)
+      .available_seats,
+    1,
+  );
+  assert.equal(
+    (
+      await request(
+        app,
+        "POST",
+        `/api/events/${event.id}/book`,
+        { tickets: 1 },
+        owner.body.token,
+      )
+    ).status,
+    409,
+  );
   db.close();
 });

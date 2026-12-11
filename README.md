@@ -61,7 +61,7 @@ npm run build --workspace frontend
 npm run format:check
 ```
 
-The first committed API test was run and failed because the application module did not exist. The next feature commit made it pass. Later tests verify permissions, filtering, history, validation, concurrency, rollback, and authentication rate limiting. Those later tests were added after the initial implementation and are not presented as test-first. Actual verification results are in `reports/verification.md`.
+The first committed API test was run and failed because the application module did not exist. The next feature commit made it pass. Later tests verify permissions, filtering, history, validation, concurrency, rollback, and authentication rate limiting. Those later tests were added after the initial implementation and are not presented as test-first. A later refactor separated routes, pages, and booking transaction logic without changing behavior. Actual verification results are in `reports/verification.md`.
 
 GitHub Actions runs `npm ci`, backend and frontend tests, formatting checks, and a frontend build on pushes and pull requests. No remote CI success is claimed. SQLite requires a persistent writable disk on one host; an ephemeral server deployment would need persistent storage or a different database. `frontend/vercel.json` contains an SPA rewrite. Set `VITE_API_URL` to the HTTPS API origin, and set `CORS_ORIGIN`, `DATABASE_PATH`, and `JWT_SECRET` for the backend. No live deployment is claimed.
 

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({
@@ -16,7 +17,7 @@ try {
   await page.goto(`${origin}/register`);
   await page.getByLabel("Name").fill("Browser Tester");
   await page.getByLabel("Email").fill(`browser-${Date.now()}@example.test`);
-  await page.getByLabel("Password").fill("TestingPassword123!");
+  await page.getByLabel("Password").fill(randomBytes(18).toString("base64url"));
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("heading", { name: "Find your next moment." }).waitFor();
   await page.goto(`${origin}/admin`);
