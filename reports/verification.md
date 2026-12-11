@@ -5,11 +5,12 @@ Commands were run locally on 11 December 2026 using Node.js 24.20.0. These are o
 | Check | Result |
 | --- | --- |
 | `npm run test:coverage --workspace backend` | 8 tests passed, 0 failed |
-| `npm test --workspace frontend` | 2 tests passed |
+| `npm test --workspace frontend` | 3 tests passed |
 | `npm run build --workspace frontend` | Passed, Vite 6.4.6 |
 | `npm run format:check` | Passed |
 | `npm run e2e` | Passed against running API and SQLite: register, browse, book, cancel, guest admin redirect, admin create/edit/add seats |
 | `npm audit --json` | Initially 4 advisories; after Zod/Vitest updates, npm reported 0 vulnerabilities |
+| `npm ci` | Passed from the committed lockfile; npm reported 0 vulnerabilities |
 
 The latest backend coverage run reported 100% lines and 94.74% branches in the booking service. The all-files total (including tests) was 98.46% lines, 83.33% branches, 95.74% functions. Uncovered production lines: `auth.routes.js` 39–40 and `event.routes.js` 22–28, 110–111, 137–140, 153–154. Event route branches remain the main coverage gap.
 

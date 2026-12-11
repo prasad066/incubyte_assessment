@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App.jsx";
 
@@ -53,4 +59,42 @@ test("sold-out events cannot be booked", async () => {
     expect(screen.getByRole("heading", { name: "Full House" })).toBeTruthy(),
   );
   expect(screen.getByRole("button", { name: "Sold out" }).disabled).toBe(true);
+});
+
+test("ticket quantity changes the booking total preview", async () => {
+  localStorage.setItem(
+    "eventora.session",
+    JSON.stringify({ token: "test", user: { role: "user" } }),
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => [
+        {
+          id: 2,
+          code: "SEATS",
+          name: "Two Seats",
+          venue: "Hall",
+          category: "concert",
+          startsAt: new Date(Date.now() + 86400000).toISOString(),
+          priceCents: 2500,
+          availableSeats: 3,
+        },
+      ],
+    }),
+  );
+  render(
+    <MemoryRouter initialEntries={["/events"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  await screen.findByRole("heading", { name: "Two Seats" });
+  fireEvent.change(screen.getByLabelText("Tickets for Two Seats"), {
+    target: { value: "2" },
+  });
+  expect(screen.getByRole("button", { name: /Book.*₹50\.00/ }).disabled).toBe(
+    false,
+  );
 });

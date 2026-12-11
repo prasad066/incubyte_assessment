@@ -5,6 +5,8 @@
 - [x] Mandatory API paths and React flows implemented.
 - [x] Real database concurrency and rollback tests.
 - [x] Real running-app screenshots.
+- [x] Clean `npm ci`, local tests, build, formatting, and dependency audit.
+- [x] All AI-assisted commits inspected for co-author trailers.
 - [ ] Export every assessment-related AI chat history, unedited except permitted redactions, into `prompts/`. The current Codex session must be exported after it ends; any earlier ChatGPT planning conversation must also be exported by the owner.
 - [ ] Add the project owner's truthful personal AI reflection and manual review notes.
 - [ ] Complete human review, accessibility review, and remaining edge-case tests.

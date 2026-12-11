@@ -63,11 +63,13 @@ npm run format:check
 
 The first committed API test was run and failed because the application module did not exist. The next feature commit made it pass. Later tests verify permissions, filtering, history, validation, concurrency, rollback, and authentication rate limiting. Those later tests were added after the initial implementation and are not presented as test-first. A later refactor separated routes, pages, and booking transaction logic without changing behavior. Actual verification results are in `reports/verification.md`.
 
+Latest local results: **8/8 backend tests**, **3/3 frontend tests**, browser smoke passed, production build passed, and `npm ci` reported zero vulnerabilities. Backend coverage including tests: **98.46% lines, 83.33% branches, 95.74% functions**. The booking service reached 100% line coverage. See the report for uncovered production branches and verification limits.
+
 GitHub Actions runs `npm ci`, backend and frontend tests, formatting checks, and a frontend build on pushes and pull requests. No remote CI success is claimed. SQLite requires a persistent writable disk on one host; an ephemeral server deployment would need persistent storage or a different database. `frontend/vercel.json` contains an SPA rewrite. Set `VITE_API_URL` to the HTTPS API origin, and set `CORS_ORIGIN`, `DATABASE_PATH`, and `JWT_SECRET` for the backend. No live deployment is claimed.
 
 ## Security and limitations
 
-Passwords use bcrypt, JWTs expire after eight hours, and registration cannot grant admin access. Helmet, a 16 KB JSON limit, Zod request validation, parameterized SQL, configured CORS, and a per-process authentication rate limiter provide a basic security baseline. Frontend tests cover guest routing and sold-out booking controls. A browser smoke test covers register, browse, book, cancel, and admin create/edit/add-seats against the real API; it does not cover every edge case. Accessibility review and remote deployment remain outstanding. The `screenshots/` images came from that running browser test.
+Passwords use bcrypt, JWTs expire after eight hours, and registration cannot grant admin access. Helmet, a 16 KB JSON limit, Zod request validation, parameterized SQL, configured CORS, and a per-process authentication rate limiter provide a basic security baseline. Frontend tests cover guest routing, sold-out booking controls, and ticket total preview. A browser smoke test covers register, browse, book, cancel, and admin create/edit/add-seats against the real API; it does not cover every edge case. Accessibility review and remote deployment remain outstanding. The `screenshots/` images came from that running browser test.
 
 ## Screenshots
 
