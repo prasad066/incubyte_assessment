@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Notice from "../components/Notice.jsx";
 import { api, money, date } from "../lib/api.js";
 const emptyFilters = {
@@ -17,75 +17,19 @@ function Filters({ filters, setFilters, onSearch }) {
         e.preventDefault();
         onSearch();
       }}
-      className="card mt-8 grid gap-3 p-5 md:grid-cols-4"
+      className="card mt-4 p-3.5 sm:p-4"
     >
-      <label className="text-sm font-semibold">
-        Event name
-        <input
-          className="field mt-1"
-          placeholder="Search events"
-          value={filters.name}
-          onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        Venue
-        <input
-          className="field mt-1"
-          placeholder="Any venue"
-          value={filters.venue}
-          onChange={(e) => setFilters({ ...filters, venue: e.target.value })}
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        Category
-        <input
-          className="field mt-1"
-          placeholder="Any category"
-          value={filters.category}
-          onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        From
-        <input
-          className="field mt-1"
-          type="datetime-local"
-          value={filters.from}
-          onChange={(e) => setFilters({ ...filters, from: e.target.value })}
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        To
-        <input
-          className="field mt-1"
-          type="datetime-local"
-          value={filters.to}
-          onChange={(e) => setFilters({ ...filters, to: e.target.value })}
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        Min price (paise)
-        <input
-          className="field mt-1"
-          type="number"
-          min="0"
-          value={filters.minPrice}
-          onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        Max price (paise)
-        <input
-          className="field mt-1"
-          type="number"
-          min="0"
-          value={filters.maxPrice}
-          onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}
-        />
-      </label>
-      <div className="flex items-end gap-2">
-        <button className="primary flex-1">Search</button>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <label className="flex-1 text-xs font-semibold">
+          Event name
+          <input
+            className="field mt-1.5"
+            placeholder="Search by event name"
+            value={filters.name}
+            onChange={(e) => setFilters({ ...filters, name: e.target.value })}
+          />
+        </label>
+        <button className="primary sm:min-w-24">Search</button>
         <button
           type="button"
           className="secondary"
@@ -97,6 +41,79 @@ function Filters({ filters, setFilters, onSearch }) {
           Reset
         </button>
       </div>
+      <details className="mt-3 border-t border-[#e9eee8] pt-3">
+        <summary className="cursor-pointer text-xs font-bold text-[#145649]">
+          More filters <span className="ml-1 text-[#82948a]">⌄</span>
+        </summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="text-sm font-semibold">
+            Venue
+            <input
+              className="field mt-2"
+              placeholder="Any venue"
+              value={filters.venue}
+              onChange={(e) =>
+                setFilters({ ...filters, venue: e.target.value })
+              }
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            Category
+            <input
+              className="field mt-2"
+              placeholder="Music, sports, more"
+              value={filters.category}
+              onChange={(e) =>
+                setFilters({ ...filters, category: e.target.value })
+              }
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            From
+            <input
+              className="field mt-2"
+              type="datetime-local"
+              value={filters.from}
+              onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            To
+            <input
+              className="field mt-2"
+              type="datetime-local"
+              value={filters.to}
+              onChange={(e) => setFilters({ ...filters, to: e.target.value })}
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            Min price (₹)
+            <input
+              className="field mt-2"
+              type="number"
+              min="0"
+              step="0.01"
+              value={filters.minPrice}
+              onChange={(e) =>
+                setFilters({ ...filters, minPrice: e.target.value })
+              }
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            Max price (₹)
+            <input
+              className="field mt-2"
+              type="number"
+              min="0"
+              step="0.01"
+              value={filters.maxPrice}
+              onChange={(e) =>
+                setFilters({ ...filters, maxPrice: e.target.value })
+              }
+            />
+          </label>
+        </div>
+      </details>
     </form>
   );
 }
@@ -126,34 +143,41 @@ function EventCard({ event, token, onBooked }) {
     }
   };
   return (
-    <article className="card flex flex-col overflow-hidden">
-      <div className="h-32 bg-gradient-to-br from-[#124b46] via-[#31736b] to-[#d18b61] p-5 text-white">
-        <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-widest">
-          {event.category}
-        </span>
-        <div className="mt-6 text-sm font-medium">{date(event.startsAt)}</div>
+    <article className="card event-card flex flex-col overflow-hidden">
+      <div
+        className="event-art flex flex-col justify-between p-4"
+        data-category={event.category.toLowerCase()}
+      >
+        <span className="pill self-start">{event.category}</span>
+        <div className="relative text-xs font-semibold tracking-wide">
+          {date(event.startsAt)}
+        </div>
       </div>
-      <div className="flex flex-1 flex-col p-6">
-        <h3 className="text-2xl font-bold">{event.name}</h3>
-        <p className="mt-2 text-slate-600">{event.venue}</p>
-        <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="min-h-12 text-lg font-bold leading-tight tracking-tight">
+          {event.name}
+        </h3>
+        <p className="mt-0.5 text-xs text-[#64746d]">{event.venue}</p>
+        <div className="divider mt-4 flex items-center justify-between pt-3">
           <div>
-            <div className="text-xs text-slate-500">FROM</div>
-            <div className="text-xl font-bold text-teal-900">
+            <div className="text-[.7rem] font-bold uppercase tracking-widest text-[#778a7e]">
+              Per ticket
+            </div>
+            <div className="mt-0.5 text-lg font-extrabold text-[#174f45]">
               {money(event.priceCents)}
             </div>
           </div>
-          <div className="text-right text-sm text-slate-600">
+          <div className="text-right text-xs font-semibold text-[#66796e]">
             {soldOut ? "Sold out" : `${event.availableSeats} seats left`}
           </div>
         </div>
-        <div className="mt-5 flex gap-2">
+        <div className="mt-3 flex gap-2">
           <label className="sr-only" htmlFor={`tickets-${event.id}`}>
             Tickets for {event.name}
           </label>
           <input
             id={`tickets-${event.id}`}
-            className="field w-20"
+            className="field !w-16 text-center"
             type="number"
             min="1"
             max={event.availableSeats}
@@ -162,7 +186,7 @@ function EventCard({ event, token, onBooked }) {
             disabled={soldOut || started}
           />
           <button
-            className="primary flex-1"
+            className="primary min-w-0 flex-1"
             disabled={
               soldOut ||
               started ||
@@ -192,12 +216,14 @@ function EventCard({ event, token, onBooked }) {
   );
 }
 export default function Events({ session }) {
+  const latestRequest = useRef(0);
   const [events, setEvents] = useState([]);
   const [filters, setFilters] = useState(emptyFilters);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const load = async (f) => {
+    const requestId = ++latestRequest.current;
     setLoading(true);
     setError("");
     try {
@@ -205,35 +231,60 @@ export default function Events({ session }) {
         .filter(([, v]) => v)
         .map(([key, value]) => [
           key,
-          ["from", "to"].includes(key) ? new Date(value).toISOString() : value,
+          ["from", "to"].includes(key)
+            ? new Date(value).toISOString()
+            : ["minPrice", "maxPrice"].includes(key)
+              ? String(Math.round(Number(value) * 100))
+              : value,
         ]);
       const params = new URLSearchParams(entries);
-      setEvents(
-        await api(params.size ? `/events/search?${params}` : "/events", {
-          token: session.token,
-        }),
+      const results = await api(
+        params.size ? `/events/search?${params}` : "/events",
+        { token: session.token },
       );
+      if (requestId === latestRequest.current) setEvents(results);
     } catch (x) {
-      setError(x.message);
+      if (requestId === latestRequest.current) {
+        setEvents([]);
+        setError(x.message);
+      }
     } finally {
-      setLoading(false);
+      if (requestId === latestRequest.current) setLoading(false);
     }
   };
   useEffect(() => {
     load({});
   }, []);
   return (
-    <main className="shell py-10">
-      <div className="eyebrow">Explore what is next</div>
-      <h1 className="mt-2 text-4xl font-black md:text-5xl">
-        Find your next moment.
-      </h1>
-      <p className="mt-3 text-slate-600">
-        Discover events and reserve your spot in a few clicks.
-      </p>
+    <main className="shell py-5 sm:py-7">
+      <section className="hero px-6 py-8 sm:px-9 sm:py-10">
+        <div className="relative max-w-2xl">
+          <div className="text-[.66rem] font-extrabold uppercase tracking-[.18em] text-[#e6b48e]">
+            Experiences worth showing up for
+          </div>
+          <h1 className="page-title mt-3 text-3xl sm:text-4xl lg:text-[2.7rem]">
+            Find your next moment.
+          </h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-[#dce9e1]">
+            Discover memorable events, choose your seats, and be part of
+            something special.
+          </p>
+        </div>
+      </section>
       <Filters filters={filters} setFilters={setFilters} onSearch={load} />
-      <div className="mt-8">
+      <div className="mt-7">
         <Notice message={notice} onClose={() => setNotice("")} />
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="eyebrow">The lineup</div>
+            <h2 className="page-title mt-1 text-2xl">Upcoming events</h2>
+          </div>
+          {!loading && !error && (
+            <p className="text-sm font-semibold text-[#64746d]">
+              {events.length} {events.length === 1 ? "event" : "events"} found
+            </p>
+          )}
+        </div>
         {error && (
           <div role="alert" className="card p-6 text-red-700">
             {error}{" "}
@@ -243,13 +294,13 @@ export default function Events({ session }) {
           </div>
         )}
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="card h-96 animate-pulse bg-slate-100" />
+              <div key={i} className="card h-80 animate-pulse bg-slate-100" />
             ))}
           </div>
         ) : events.length ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
               <EventCard
                 key={event.id}

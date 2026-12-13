@@ -26,6 +26,28 @@ test("guests are sent to the sign-in screen", async () => {
   expect(await screen.findByRole("heading", { name: "Sign in" })).toBeTruthy();
 });
 
+test("an expired session returns the user to sign in", async () => {
+  localStorage.setItem(
+    "eventora.session",
+    JSON.stringify({ token: "expired", user: { role: "user" } }),
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ error: "Invalid or expired token" }),
+    }),
+  );
+  render(
+    <MemoryRouter initialEntries={["/events"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByRole("heading", { name: "Sign in" })).toBeTruthy();
+  expect(localStorage.getItem("eventora.session")).toBeNull();
+});
+
 test("sold-out events cannot be booked", async () => {
   localStorage.setItem(
     "eventora.session",

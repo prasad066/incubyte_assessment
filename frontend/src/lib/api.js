@@ -23,8 +23,22 @@ export async function api(path, { token, method = "GET", body } = {}) {
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (response.status === 401 && token && typeof window !== "undefined")
+    window.dispatchEvent(new Event("eventora:session-expired"));
   if (response.status === 204) return null;
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Request failed");
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(
+      response.ok
+        ? `Empty or invalid response from server (HTTP ${response.status})`
+        : `Request failed (HTTP ${response.status})`,
+    );
+  }
+  if (!response.ok)
+    throw new Error(data?.error || `Request failed (HTTP ${response.status})`);
+  if (data == null)
+    throw new Error(`Empty response from server (HTTP ${response.status})`);
   return data;
 }

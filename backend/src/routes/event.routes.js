@@ -89,6 +89,8 @@ export function registerEventRoutes(
     admin,
     route((req, res) => {
       const e = validate(eventSchema, req.body);
+      if (e.startsAt <= new Date().toISOString())
+        throw error(400, "Start date must be in the future");
       try {
         const row = db
           .prepare(
@@ -118,6 +120,8 @@ export function registerEventRoutes(
     route((req, res) => {
       const old = getEvent(req.params.id);
       const e = validate(eventSchema.omit({ availableSeats: true }), req.body);
+      if (e.startsAt <= new Date().toISOString())
+        throw error(400, "Start date must be in the future");
       try {
         const row = db
           .prepare(

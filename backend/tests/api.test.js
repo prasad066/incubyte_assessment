@@ -144,6 +144,29 @@ test("admin permissions, event code uniqueness, search, and booking history", as
     admin.body.token,
   );
   assert.equal(created.status, 201, JSON.stringify(created.body));
+  const pastInput = {
+    ...input,
+    code: "PAST",
+    startsAt: new Date(Date.now() - 86400000).toISOString(),
+  };
+  assert.equal(
+    (await request(app, "POST", "/api/events", pastInput, admin.body.token))
+      .status,
+    400,
+  );
+  const { availableSeats: _seats, ...pastUpdate } = pastInput;
+  assert.equal(
+    (
+      await request(
+        app,
+        "PUT",
+        `/api/events/${created.body.id}`,
+        pastUpdate,
+        admin.body.token,
+      )
+    ).status,
+    400,
+  );
   assert.equal(
     (await request(app, "POST", "/api/events", input, admin.body.token)).status,
     409,
@@ -251,6 +274,11 @@ test("invalid ticket quantities and expired events leave inventory intact", asyn
       "INSERT INTO events(code,name,venue,category,starts_at,price_cents,available_seats) VALUES('P','Past','Hall','concert',?,100,2) RETURNING id",
     )
     .get(new Date(Date.now() - 86400000).toISOString());
+  const expensive = db
+    .prepare(
+      "INSERT INTO events(code,name,venue,category,starts_at,price_cents,available_seats) VALUES('X','Expensive','Hall','concert',?,9007199254740991,2) RETURNING id",
+    )
+    .get(new Date(Date.now() + 86400000).toISOString());
   for (const tickets of [0, -1, 1.5, "2"])
     assert.equal(
       (
@@ -277,6 +305,18 @@ test("invalid ticket quantities and expired events leave inventory intact", asyn
     409,
   );
   assert.equal(
+    (
+      await request(
+        app,
+        "POST",
+        `/api/events/${expensive.id}/book`,
+        { tickets: 2 },
+        user.body.token,
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
     db.prepare("SELECT available_seats FROM events WHERE id=?").get(future.id)
       .available_seats,
     2,
@@ -284,6 +324,12 @@ test("invalid ticket quantities and expired events leave inventory intact", asyn
   assert.equal(
     db.prepare("SELECT available_seats FROM events WHERE id=?").get(past.id)
       .available_seats,
+    2,
+  );
+  assert.equal(
+    db
+      .prepare("SELECT available_seats FROM events WHERE id=?")
+      .get(expensive.id).available_seats,
     2,
   );
   db.close();

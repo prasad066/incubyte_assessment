@@ -4,10 +4,14 @@ export default function Notice({ message, onClose }) {
     message && (
       <div
         role="alert"
-        className="mb-5 flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-teal-900"
+        className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#b9ddc4] bg-[#edf8ef] px-3 py-2 text-sm text-[#175743]"
       >
-        <span>{message}</span>
-        <button aria-label="Dismiss message" onClick={onClose}>
+        <span className="font-semibold">{message}</span>
+        <button
+          className="rounded-lg px-2 text-xl leading-none hover:bg-[#dcefe0]"
+          aria-label="Dismiss message"
+          onClick={onClose}
+        >
           ×
         </button>
       </div>

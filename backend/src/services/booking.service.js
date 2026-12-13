@@ -18,6 +18,8 @@ export function createBooking(
     const event = getEvent(eventId);
     const now = new Date().toISOString();
     if (event.starts_at <= now) throw error(409, "Event has started");
+    if (!Number.isSafeInteger(event.price_cents * tickets))
+      throw error(400, "Booking total is too large");
     const changed = db
       .prepare(
         "UPDATE events SET available_seats=available_seats-? WHERE id=? AND available_seats>=? AND starts_at>?",

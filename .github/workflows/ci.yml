@@ -14,3 +14,5 @@ jobs:
       - run: npm test --workspace frontend
       - run: npm run format:check
       - run: npm run build --workspace frontend
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

@@ -61,17 +61,20 @@ npm run test:coverage --workspace backend
 npm test --workspace frontend
 npm run build --workspace frontend
 npm run format:check
+npm run e2e
 ```
+
+`npm run e2e` starts an API and Vite server on available local ports, seeds a temporary SQLite database, creates a temporary admin, runs the full browser workflow, refreshes the screenshots, and cleans up its processes and database. Install Chrome on Windows or Playwright Chromium (`npx playwright install chromium`) first.
 
 The first committed API test was run and failed because the application module did not exist. The next feature commit made it pass. Later tests verify permissions, filtering, history, validation, concurrency, rollback, and authentication rate limiting. Those later tests were added after the initial implementation and are not presented as test-first. A later refactor separated routes, pages, and booking transaction logic without changing behavior. Actual verification results are in `reports/verification.md`.
 
-Latest local results: **8/8 backend tests**, **3/3 frontend tests**, browser smoke passed, production build passed, and `npm ci` reported zero vulnerabilities. Backend coverage including tests: **98.46% lines, 83.33% branches, 95.74% functions**. The booking service reached 100% line coverage. See the report for uncovered production branches and verification limits.
+Latest local results: **8/8 backend tests**, **5/5 frontend tests**, browser smoke passed, and production build passed. Backend coverage including tests: **98.53% lines, 84.00% branches, 95.74% functions**. The booking service reached 100% line coverage. See the report for verification limits.
 
-GitHub Actions runs `npm ci`, backend and frontend tests, formatting checks, and a frontend build on pushes and pull requests. No remote CI success is claimed. SQLite requires a persistent writable disk on one host; an ephemeral server deployment would need persistent storage or a different database. `frontend/vercel.json` contains an SPA rewrite. Set `VITE_API_URL` to the HTTPS API origin, and set `CORS_ORIGIN`, `DATABASE_PATH`, and `JWT_SECRET` for the backend. No live deployment is claimed.
+GitHub Actions runs `npm ci`, backend and frontend tests, formatting checks, a frontend build, and the isolated browser smoke test on pushes and pull requests. No remote CI success is claimed. SQLite requires a persistent writable disk on one host; an ephemeral server deployment would need persistent storage or a different database. `frontend/vercel.json` contains an SPA rewrite. Set `VITE_API_URL` to the HTTPS API origin, and set `CORS_ORIGIN`, `DATABASE_PATH`, and `JWT_SECRET` for the backend. No live deployment is claimed.
 
 ## Security and limitations
 
-Passwords use bcrypt, JWTs expire after eight hours, and registration cannot grant admin access. Helmet, a 16 KB JSON limit, Zod request validation, parameterized SQL, configured CORS, and a per-process authentication rate limiter provide a basic security baseline. Frontend tests cover guest routing, sold-out booking controls, and ticket total preview. A browser smoke test covers register, browse, book, cancel, and admin create/edit/add-seats against the real API; it does not cover every edge case. Accessibility review and remote deployment remain outstanding. The `screenshots/` images came from that running browser test.
+Passwords use bcrypt, JWTs expire after eight hours, and registration cannot grant admin access. Helmet, a 16 KB JSON limit, Zod request validation, parameterized SQL, configured CORS, and a per-process authentication rate limiter provide a basic security baseline. Event dates must be in the future, and bookings reject totals beyond JavaScript's safe integer range. Frontend tests cover guest and expired-session routing, sold-out booking controls, ticket total preview, and empty API responses. The browser smoke test covers register, browse, book, cancel, and admin create/edit/add-seats against the real API, including in-page confirmation dialogs and mobile overflow; it does not cover every edge case. Independent accessibility review and remote deployment remain outstanding. The `screenshots/` images came from that running browser test.
 
 ## Screenshots
 
